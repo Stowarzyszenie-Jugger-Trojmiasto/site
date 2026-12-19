@@ -16,15 +16,14 @@
 
 ## Indeks danych i odswiezanie
 
-Galeria i wydarzenia korzystaja ze statycznego pliku `data/site-index.json`. GitHub Actions odswieza go codziennie o 04:17 UTC oraz na zadanie. Po zmianie workflow tworzy lub aktualizuje PR do `main` i wlacza auto-merge; GitHub scala go po spelnieniu regul chroniacych branch. Zdjecia oraz logotypy pozostaja na Dysku Google i sa pobierane dopiero jako potrzebne miniatury.
+Galeria i wydarzenia korzystaja ze statycznego pliku `data/site-index.json`. GitHub Actions odswieza go codziennie o 04:17 UTC oraz na zadanie. Po zmianie workflow commituje indeks bezposrednio do `main` przy uzyciu GitHub App. Zdjecia oraz logotypy pozostaja na Dysku Google i sa pobierane dopiero jako potrzebne miniatury.
 
 Aby wlaczyc aktualizacje:
 
 1. W Google Cloud utworz osobny klucz API z wlaczonym **Google Drive API**. Ogranicz go do Google Drive API. Ograniczenie HTTP referrer nie zadziala w GitHub Actions; klucz bedzie uzywany wylacznie jako sekret workflow.
 2. W ustawieniach repozytorium GitHub dodaj sekret Actions o nazwie `GOOGLE_DRIVE_API_KEY` z tym kluczem.
-3. Utworz GitHub App z uprawnieniami repozytorium **Contents: Read and write** oraz **Pull requests: Read and write**, i zainstaluj ja tylko w tym repozytorium. Dodaj App do bypass list rulesetu `main` z opcja **For pull requests only**.
-4. Dodaj sekrety Actions `INDEX_BOT_CLIENT_ID` (Client ID aplikacji) oraz `INDEX_BOT_PRIVATE_KEY` (zawartosc pobranego pliku PEM). Workflow uzywa tokena tej aplikacji do utworzenia i scalenia PR-a.
-5. W **Settings > General > Pull Requests** wlacz **Allow auto-merge**.
-6. W zakladce **Actions** recznie uruchom workflow **Refresh Google Drive index**. Kolejne aktualizacje beda wykonywac sie codziennie i otworza/zaktualizuja PR do `main`.
+3. Utworz GitHub App z uprawnieniem repozytorium **Contents: Read and write**, i zainstaluj ja tylko w tym repozytorium. Dodaj App do bypass list rulesetu `main` z opcja **Always allow**. Daje to aplikacji bypass wszystkich regul tego rulesetu przy bezposrednim pushu.
+4. Dodaj sekrety Actions `INDEX_BOT_CLIENT_ID` (Client ID aplikacji) oraz `INDEX_BOT_PRIVATE_KEY` (zawartosc pobranego pliku PEM). Workflow uzywa tokena tej aplikacji do commitu i pushu indeksu.
+5. W zakladce **Actions** recznie uruchom workflow **Refresh Google Drive index**. Kolejne aktualizacje beda wykonywac sie codziennie i commitowac zmiany indeksu bezposrednio do `main`.
 
 Folder galerii, folder logotypow oraz plik wydarzen musza byc dostepne przez API dla tego klucza (obecnie sa publiczne). Generator nie wymaga dodatkowego hostingu ani platnego serwera. GitHub Actions i GitHub Pages wystarcza przy typowym uzyciu tej strony.

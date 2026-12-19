@@ -14,16 +14,9 @@ concurrency:
 
 jobs:
   refresh:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.x"
-      - name: Build site index
-        env:
-          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
-        run: python scripts/build_site_index.py
       - name: Create GitHub App token
         id: app-token
         uses: actions/create-github-app-token@v3
@@ -31,22 +24,25 @@ jobs:
           client-id: ${{ secrets.INDEX_BOT_CLIENT_ID }}
           private-key: ${{ secrets.INDEX_BOT_PRIVATE_KEY }}
           permission-contents: write
-          permission-pull-requests: write
-      - name: Create or update pull request
-        id: cpr
-        uses: peter-evans/create-pull-request@v8
+      - uses: actions/checkout@v4
         with:
+          ref: main
           token: ${{ steps.app-token.outputs.token }}
-          branch: automation/refresh-drive-index
-          base: main
-          delete-branch: true
-          title: "Refresh Google Drive site index"
-          commit-message: "Refresh Google Drive site index"
-          body: "Automated update of the gallery, events, and logo index from Google Drive."
-
-      - name: Enable auto-merge
-        if: steps.cpr.outputs.pull-request-number != ''
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Build site index
         env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          PR_NUMBER: ${{ steps.cpr.outputs.pull-request-number }}
-        run: gh pr merge "$PR_NUMBER" --auto --squash
+          GOOGLE_DRIVE_API_KEY: ${{ secrets.GOOGLE_DRIVE_API_KEY }}
+        run: python scripts/build_site_index.py
+      - name: Commit and push updated index
+        run: |
+          git config user.name "jugger-site-index-bot[bot]"
+          git config user.email "jugger-site-index-bot[bot]@users.noreply.github.com"
+          git add data/site-index.json
+          if git diff --cached --quiet -- data/site-index.json; then
+            echo "Site index is unchanged."
+            exit 0
+          fi
+          git commit -m "Refresh Google Drive site index"
+          git push origin HEAD:main
