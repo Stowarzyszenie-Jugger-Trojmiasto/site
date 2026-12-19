@@ -16,12 +16,14 @@
 
 ## Indeks danych i odswiezanie
 
-Galeria i wydarzenia korzystaja ze statycznego pliku `data/site-index.json`. GitHub Actions odswieza go codziennie o 04:17 UTC oraz na zadanie. Po zmianie indeks trafia do repozytorium i jest publikowany razem ze strona. Zdjecia oraz logotypy pozostaja na Dysku Google i sa pobierane dopiero jako potrzebne miniatury.
+Galeria i wydarzenia korzystaja ze statycznego pliku `data/site-index.json`. GitHub Actions odswieza go codziennie o 04:17 UTC oraz na zadanie. Po zmianie workflow tworzy lub aktualizuje PR do `main` i wlacza auto-merge; GitHub scala go po spelnieniu regul chroniacych branch. Zdjecia oraz logotypy pozostaja na Dysku Google i sa pobierane dopiero jako potrzebne miniatury.
 
 Aby wlaczyc aktualizacje:
 
 1. W Google Cloud utworz osobny klucz API z wlaczonym **Google Drive API**. Ogranicz go do Google Drive API. Ograniczenie HTTP referrer nie zadziala w GitHub Actions; klucz bedzie uzywany wylacznie jako sekret workflow.
 2. W ustawieniach repozytorium GitHub dodaj sekret Actions o nazwie `GOOGLE_DRIVE_API_KEY` z tym kluczem.
-3. W zakladce **Actions** recznie uruchom workflow **Refresh Google Drive index**. Kolejne aktualizacje beda wykonywac sie codziennie.
+3. W **Settings > Actions > General > Workflow permissions** zezwol GitHub Actions na tworzenie pull requestow.
+4. W **Settings > General > Pull Requests** wlacz **Allow auto-merge**.
+5. W zakladce **Actions** recznie uruchom workflow **Refresh Google Drive index**. Kolejne aktualizacje beda wykonywac sie codziennie i otworza/zaktualizuja PR do `main`.
 
 Folder galerii, folder logotypow oraz plik wydarzen musza byc dostepne przez API dla tego klucza (obecnie sa publiczne). Generator nie wymaga dodatkowego hostingu ani platnego serwera. GitHub Actions i GitHub Pages wystarcza przy typowym uzyciu tej strony.
