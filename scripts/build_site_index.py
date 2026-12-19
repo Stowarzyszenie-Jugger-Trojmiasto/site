@@ -101,7 +101,6 @@ def main():
         raise RuntimeError("Activities file must contain a JSON array")
 
     index = {
-        "generatedAt": datetime.now(timezone.utc).isoformat(),
         "gallery": gallery,
         "folders": folders,
         "activities": activities,
@@ -109,6 +108,15 @@ def main():
     }
     output = Path("data/site-index.json")
     output.parent.mkdir(parents=True, exist_ok=True)
+
+    if output.exists():
+        existing_index = json.loads(output.read_text(encoding="utf-8"))
+        existing_content = {key: value for key, value in existing_index.items() if key != "generatedAt"}
+        if existing_content == index:
+            print(f"Index unchanged; keeping existing {output} and generatedAt.")
+            return
+
+    index["generatedAt"] = datetime.now(timezone.utc).isoformat()
     output.write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
     print(f"Wrote {output}: {len(gallery)} photos, {len(folders)} albums, {len(index['logos'])} logos")
 
